@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tara Slevin Group — Q2 2026 Product Prediction Tool</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0D1B2A; --blue: #1E4D8C; --teal: #0D9488;
+    --teal-light: #CCFBF1; --teal-dark: #134E4A;
+    --white: #FFFFFF; --grey-50: #F8FAFC; --grey-100: #F1F5F9;
+    --grey-200: #E2E8F0; --grey-400: #94A3B8; --grey-700: #334155;
+    --dark: #0F172A; --green: #059669; --amber: #D97706; --red: #DC2626;
+    --green-bg: #D1FAE5; --amber-bg: #FEF3C7; --red-bg: #FEE2E2;
+  }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-100); color: var(--dark); min-height: 100vh; }
+
+  /* HEADER */
+  .header { background: var(--navy); padding: 0; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,0.3); }
+  .header-inner { max-width: 1200px; margin: 0 auto; padding: 0.85rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { color: white; font-size: 1.15rem; font-weight: 700; }
+  .header-badge { background: var(--teal); color: white; font-size: 0.7rem; padding: 3px 10px; border-radius: 20px; font-weight: 600; letter-spacing: 0.04em; }
+  .header-sub { color: #7DD3FC; font-size: 0.75rem; margin-top: 2px; }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+
+  /* SELECTOR PANEL */
+  .selector-panel { background: white; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; border: 1px solid var(--grey-200); display: flex; gap: 1.5rem; align-items: flex-end; flex-wrap: wrap; }
+  .selector-group { display: flex; flex-direction: column; gap: 0.35rem; min-width: 200px; flex: 1; }
+  .selector-group label { font-size: 0.75rem; font-weight: 600; color: var(--grey-400); text-transform: uppercase; letter-spacing: 0.06em; }
+  .selector-group select { border: 1.5px solid var(--grey-200); border-radius: 8px; padding: 0.6rem 0.9rem; font-size: 0.95rem; color: var(--dark); background: var(--grey-50); cursor: pointer; outline: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2394A3B8' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 2rem; }
+  .selector-group select:focus { border-color: var(--teal); }
+  .markup-note { font-size: 0.7rem; color: var(--teal); background: #F0FDFA; border: 1px solid #CCFBF1; border-radius: 6px; padding: 0.4rem 0.75rem; align-self: center; white-space: nowrap; }
+
+  /* PREDICTION CARDS */
+  .prediction-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .pred-card { background: white; border-radius: 10px; padding: 1rem 1.1rem; border: 1px solid var(--grey-200); }
+  .pred-card .label { font-size: 0.72rem; color: var(--grey-400); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem; font-weight: 600; }
+  .pred-card .value { font-size: 1.6rem; font-weight: 700; color: var(--dark); line-height: 1.1; }
+  .pred-card .sub { font-size: 0.75rem; color: var(--grey-400); margin-top: 3px; }
+  .pred-card.highlight { border-color: var(--teal); background: linear-gradient(135deg, #F0FDFA, white); }
+  .pred-card.highlight .value { color: var(--teal-dark); }
+
+  /* CONTENT GRID */
+  .content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; }
+  .card { background: white; border-radius: 12px; border: 1px solid var(--grey-200); overflow: hidden; }
+  .card-header { background: var(--navy); padding: 0.75rem 1.1rem; display: flex; align-items: center; gap: 0.5rem; }
+  .card-header h3 { color: white; font-size: 0.85rem; font-weight: 600; }
+  .card-header .icon { font-size: 0.9rem; }
+  .card-body { padding: 1.1rem; }
+
+  /* TREND BARS */
+  .trend-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.6rem; }
+  .trend-label { font-size: 0.8rem; color: var(--grey-700); min-width: 55px; }
+  .trend-bar-wrap { flex: 1; background: var(--grey-100); border-radius: 4px; height: 22px; overflow: hidden; }
+  .trend-bar { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 0.72rem; font-weight: 700; color: white; transition: width 0.6s ease; }
+  .trend-val { font-size: 0.8rem; font-weight: 700; color: var(--dark); min-width: 40px; text-align: right; }
+
+  /* AD COPY */
+  .copy-row { margin-bottom: 0.6rem; display: flex; gap: 0.5rem; }
+  .copy-field { font-size: 0.7rem; font-weight: 700; color: var(--teal-dark); background: var(--teal-light); padding: 2px 7px; border-radius: 4px; white-space: nowrap; align-self: flex-start; margin-top: 1px; }
+  .copy-text { font-size: 0.82rem; color: var(--dark); }
+  .copy-divider { border: none; border-top: 1px solid var(--grey-200); margin: 0.6rem 0; }
+  .copy-note { font-size: 0.78rem; color: var(--grey-700); background: var(--grey-50); border-radius: 6px; padding: 0.5rem 0.75rem; border-left: 3px solid var(--teal); margin-top: 0.5rem; }
+
+  /* KEYWORDS */
+  .kw-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0; border-bottom: 1px solid var(--grey-100); }
+  .kw-row:last-child { border-bottom: none; }
+  .kw-badge { font-size: 0.65rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+  .kw-badge.gem { background: #D1FAE5; color: #065F46; }
+  .kw-badge.scale { background: #DBEAFE; color: #1E3A8A; }
+  .kw-badge.new { background: #FEF9C3; color: #713F12; }
+  .kw-term { font-size: 0.82rem; color: var(--dark); flex: 1; }
+  .kw-cpc { font-size: 0.8rem; font-weight: 700; color: var(--green); white-space: nowrap; }
+
+  /* SEASONAL CALENDAR */
+  .calendar-section { background: white; border-radius: 12px; border: 1px solid var(--grey-200); margin-bottom: 1.5rem; overflow: hidden; }
+  .calendar-header { background: var(--navy); padding: 0.75rem 1.1rem; }
+  .calendar-header h3 { color: white; font-size: 0.85rem; font-weight: 600; }
+  .calendar-table { width: 100%; border-collapse: collapse; }
+  .calendar-table th { background: #1B3A5C; color: white; padding: 0.55rem 0.5rem; font-size: 0.8rem; font-weight: 600; text-align: center; }
+  .calendar-table td { padding: 0.4rem 0.5rem; font-size: 0.82rem; border-bottom: 1px solid var(--grey-100); }
+  .calendar-table td:first-child { font-weight: 600; color: var(--dark); padding-left: 1rem; }
+  .calendar-table tr:last-child td { border-bottom: none; }
+  .calendar-table tr:nth-child(even) td { background: var(--grey-50); }
+  .pill { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; text-align: center; width: 100%; }
+  .pill.launch { background: #D1FAE5; color: #065F46; }
+  .pill.test { background: #FEF9C3; color: #713F12; }
+  .pill.pause { background: #FEE2E2; color: #7F1D1D; }
+  .pill.active { background: var(--teal); color: white; font-weight: 800; }
+
+  /* CONFIDENCE INDICATOR */
+  .confidence { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+  .conf-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .conf-label { font-size: 0.78rem; color: var(--grey-700); }
+
+  /* INSIGHT BOX */
+  .insight-box { background: #F0FDFA; border: 1px solid #CCFBF1; border-radius: 10px; padding: 1rem 1.1rem; margin-bottom: 1.5rem; }
+  .insight-box h4 { font-size: 0.8rem; font-weight: 700; color: var(--teal-dark); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+  .insight-list { list-style: none; display: flex; flex-direction: column; gap: 0.3rem; }
+  .insight-list li { font-size: 0.85rem; color: var(--grey-700); display: flex; gap: 0.4rem; }
+  .insight-list li::before { content: "→"; color: var(--teal); font-weight: 700; flex-shrink: 0; }
+
+  /* FOOTER */
+  .footer { text-align: center; padding: 1.5rem; color: var(--grey-400); font-size: 0.75rem; border-top: 1px solid var(--grey-200); margin-top: 1rem; }
+
+  @media (max-width: 768px) {
+    .prediction-grid { grid-template-columns: repeat(2, 1fr); }
+    .content-grid { grid-template-columns: 1fr; }
+    .selector-panel { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <h1>Tara Slevin Group — Product Prediction Tool</h1>
+      <div class="header-sub">Q2 2026 · Based on 3-Year Google Ads Analysis · Ireland</div>
+    </div>
+    <div class="header-badge">Prepared by Your Agency</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SELECTORS -->
+  <div class="selector-panel">
+    <div class="selector-group">
+      <label>Select Product</label>
+      <select id="productSelect" onchange="update()">
+        <option value="golf">Golf — Branded Golf Products</option>
+        <option value="tshirts">T-Shirts — Custom Printed</option>
+        <option value="clothes">Clothes — Corporate Branded</option>
+        <option value="promo">Promotional Products</option>
+        <option value="headwear">Headwear — Caps & Beanies</option>
+        <option value="travelmugs">Travel Mugs & Tumblers</option>
+        <option value="bottles">Water Bottles</option>
+        <option value="bags">Bags — Tote & Custom</option>
+        <option value="popsockets">Pop Sockets & Tech</option>
+        <option value="calendars">Calendars & Diaries</option>
+      </select>
+    </div>
+    <div class="selector-group">
+      <label>Select Quarter</label>
+      <select id="quarterSelect" onchange="update()">
+        <option value="q1">Q1 — January to March</option>
+        <option value="q2" selected>Q2 — April to June</option>
+        <option value="q3">Q3 — July to September</option>
+        <option value="q4">Q4 — October to December</option>
+      </select>
+    </div>
+    
+  </div>
+
+  <!-- PREDICTIONS -->
+  <div class="prediction-grid" id="predGrid"></div>
+
+  <!-- INSIGHT BOX -->
+  <div class="insight-box" id="insightBox"></div>
+
+  <!-- CONTENT GRID -->
+  <div class="content-grid">
+    <div class="card">
+      <div class="card-header"><span class="icon">📈</span><h3>Conversion Trend (Q2 History)</h3></div>
+      <div class="card-body" id="trendBody"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">✍️</span><h3>Winning Ad Copy</h3></div>
+      <div class="card-body" id="copyBody"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">🔑</span><h3>Recommended Keywords</h3></div>
+      <div class="card-body" id="kwBody"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">💡</span><h3>Strategy Notes</h3></div>
+      <div class="card-body" id="stratBody"></div>
+    </div>
+  </div>
+
+  <!-- SEASONAL CALENDAR -->
+  <div class="calendar-section">
+    <div class="calendar-header"><h3>📅 Full Year Seasonal Calendar — All Products</h3></div>
+    <table class="calendar-table" id="calTable"></table>
+  </div>
+
+  <div class="footer">Tara Slevin Group — Q2 2026 Product Prediction Tool · Prepared by your agency · Data: Google Ads Q2 2023–Q2 2025</div>
+</div>
+
+<script>
+const DATA = {
+  golf: {
+    name: "Golf — Branded Golf Products",
+    tier: "Tier 1 ⭐",
+    tierColor: "#059669",
+    quarters: {
+      q1: { conv: "8–15", spend: "€400–600", cpc: "€35–50", confidence: "low", status: "test",
+        insight: ["Limited Q1 golf activity historically","Budget lightly — mainly search capture","Use for year-round brand awareness only"] },
+      q2: { conv: "35–42", spend: "€1,100–1,400", cpc: "€32–40", confidence: "high", status: "launch",
+        insight: ["Most consistent Q2 performer in account","Grew every year: 18→25→33 conversions","€32/conv — most efficient Tier 1 product","Do NOT change copy — just increase budget 20–30%"] },
+      q3: { conv: "10–18", spend: "€500–700", cpc: "€38–55", confidence: "medium", status: "test",
+        insight: ["Moderate Q3 activity","Corporate golf days wind down after summer","Maintain presence but reduce vs Q2 budget"] },
+      q4: { conv: "5–10", spend: "€200–350", cpc: "€40–60", confidence: "low", status: "test",
+        insight: ["Lowest Golf quarter","Christmas golf gift opportunity only","Small budget test for gifting angle"] },
+    },
+    trend: [{yr:"Q2 2023",val:18,max:53},{yr:"Q2 2024",val:25,max:53},{yr:"Q2 2025",val:33,max:53},{yr:"Q2 2026 pred.",val:38,max:53,pred:true}],
+    copy: [
+      {f:"H1",t:"{KeyWord:Custom Golf}"},
+      {f:"H2",t:"Golf Balls With Brands"},
+      {f:"H3",t:"Tees That Can Be Customised"},
+      {f:"D1",t:"You can choose from a wide variety of promotional products with your brand's logo."},
+      {f:"D2",t:"Make your customers feel valued. Keep brand top of mind. Get a quote!"},
+    ],
+    copyNote: "✅ This exact copy has grown results 3 years in a row. Never change it — just increase the budget.",
+    keywords: [
+      {term:"branded golf ball markers",cpc:"€22.45",badge:"gem"},
+      {term:"Branded Golf Items",cpc:"€41.67",badge:"scale"},
+      {term:"custom ball marker",cpc:"€3.96",badge:"gem"},
+      {term:"golf ball promotional",cpc:"€3.38",badge:"gem"},
+      {term:"personalised golf towels",cpc:"New",badge:"new"},
+      {term:"corporate golf gifts",cpc:"€8.68",badge:"gem"},
+    ],
+    strategy: ["Golf is the single most consistent Q2 product — treat it as the anchor campaign","Same copy for 3 years with growing conversions — do not test new variants in core ad","New intents to capture: personalised golf towels, divot tools, embroidered polo shirts","Q2 budget recommendation: increase by 20–30% vs Q2 2025"]
+  },
+  tshirts: {
+    name: "T-Shirts — Custom Printed",
+    tier: "Tier 1 ⭐",
+    tierColor: "#059669",
+    quarters: {
+      q1: { conv: "5–12", spend: "€300–500", cpc: "€40–60", confidence: "low", status: "test",
+        insight: ["Limited Q1 t-shirt data","Some corporate uniform ordering early year","Test budget only"] },
+      q2: { conv: "35–45", spend: "€2,000–2,500", cpc: "€50–65", confidence: "high", status: "launch",
+        insight: ["Fastest growing product: 0→11→34 conv in 2 years","209% growth Q2 2024→2025","Test 'fast delivery' angle in H3","'Printed t-shirts' phrase match is top keyword"] },
+      q3: { conv: "15–25", spend: "€800–1,200", cpc: "€50–70", confidence: "medium", status: "test",
+        insight: ["Moderate Q3 opportunity — events season","Sports day and team kit demand in summer","Maintain presence through summer events"] },
+      q4: { conv: "0–5", spend: "€0–200", cpc: "—", confidence: "low", status: "pause",
+        insight: ["Virtually zero Q4 t-shirt data","Pause or minimal budget only","Reallocate to Q2 for better ROI"] },
+    },
+    trend: [{yr:"Q2 2023",val:0,max:45},{yr:"Q2 2024",val:11,max:45},{yr:"Q2 2025",val:34,max:45},{yr:"Q2 2026 pred.",val:40,max:45,pred:true}],
+    copy: [
+      {f:"H1",t:"{KeyWord:Custom T-Shirts}"},
+      {f:"H2",t:"Tara Slevin Group"},
+      {f:"H3",t:"Get A Free Quote"},
+      {f:"D1",t:"It's fast and easy to get the best promotional clothing in Ireland."},
+      {f:"D2",t:"Thanks to our excellent customer service team, ordering is easy. Let us help you!"},
+    ],
+    copyNote: "⚡ Test NEW H3: 'Fast Delivery — Ireland' to capture the 'fast delivery custom t shirts' intent that emerged in Q2 2025.",
+    keywords: [
+      {term:"printed t-shirts (phrase)",cpc:"€27.91",badge:"scale"},
+      {term:"tshirt printing",cpc:"€6.34",badge:"gem"},
+      {term:"printed t shirts (broad)",cpc:"€39.15",badge:"scale"},
+      {term:"fast delivery custom t shirts",cpc:"New",badge:"new"},
+      {term:"online polo shirt design maker",cpc:"€2.61",badge:"gem"},
+    ],
+    strategy: ["T-Shirts is the biggest growth story — 0 to 34 conversions in 2 years","Test a second ad variant with fast-delivery messaging alongside the core ad","'Tshirt printing' broad keyword converts at €6.34/conv — scale this term up","Strong B2B and sports club audience — consider targeting by event season"]
+  },
+  clothes: {
+    name: "Clothes — Corporate Branded Clothing",
+    tier: "Tier 1 ⭐",
+    tierColor: "#059669",
+    quarters: {
+      q1: { conv: "10–20", spend: "€600–900", cpc: "€50–75", confidence: "medium", status: "test",
+        insight: ["Some corporate uniform Q1 activity","New year workwear buying cycle","Test budget with corporate angle"] },
+      q2: { conv: "25–35", spend: "€2,000–2,500", cpc: "€65–85", confidence: "high", status: "launch",
+        insight: ["Peak was 53 conv in Q2 2023 — partially recoverable","Copy change caused 2024 drop — revert H2/H3 to recover","'Company hoodies printed' = €0.76/conv — massively underserved","Corporate clothing intent exploding: workwear, uniforms, hi-vis"] },
+      q3: { conv: "10–20", spend: "€700–1,000", cpc: "€60–80", confidence: "medium", status: "test",
+        insight: ["Back to school/work uniform season","Autumn workwear corporate buys","Moderate opportunity — maintain presence"] },
+      q4: { conv: "10–20", spend: "€700–1,000", cpc: "€60–80", confidence: "medium", status: "test",
+        insight: ["Year-end branded gift opportunity","Corporate uniform budgets being used up","Some opportunity with gifting angle"] },
+    },
+    trend: [{yr:"Q2 2023",val:53,max:53},{yr:"Q2 2024",val:6,max:53},{yr:"Q2 2025",val:29,max:53},{yr:"Q2 2026 pred.",val:30,max:53,pred:true}],
+    copy: [
+      {f:"H1",t:"{KeyWord:Custom Clothes / Clothes} — A/B Test"},
+      {f:"H2",t:"TEST A: Tara Slevin Group | TEST B: Clothes With Your Logo"},
+      {f:"H3",t:"TEST A: Get A Free Quote | TEST B: Clothes That Can Be Customised"},
+      {f:"D1",t:"It's fast and easy to get the best promotional clothing in Ireland."},
+      {f:"D2",t:"Thanks to our excellent customer service team, ordering is easy. Let us help you!"},
+    ],
+    copyNote: "⚡ CRITICAL: The 2023 copy (product-specific H2/H3) drove 53 conv. The 2024 copy change caused an 89% drop. Run an A/B test — revert Test B to original headlines.",
+    keywords: [
+      {term:"company hoodies printed",cpc:"€0.76",badge:"gem"},
+      {term:"personalised hoodies ireland",cpc:"€1.12",badge:"gem"},
+      {term:"corporate branded clothing",cpc:"€50.07",badge:"scale"},
+      {term:"workwear ireland",cpc:"New",badge:"new"},
+      {term:"business uniforms",cpc:"New",badge:"new"},
+      {term:"printed beanies",cpc:"€13.62",badge:"gem"},
+    ],
+    strategy: ["Run an A/B copy test immediately — 2023 product-specific headlines drove 83% more conversions","Add 'company hoodies printed' as exact match — converts at €0.76/conv (essentially free leads)","New B2B workwear intents are emerging — 'workwear ireland', 'business uniforms', 'hi-vis vests'","Budget is not the issue here — copy is. Fix copy first, then scale budget"]
+  },
+  promo: {
+    name: "Promotional Products",
+    tier: "Tier 1 ⭐",
+    tierColor: "#059669",
+    quarters: {
+      q1: { conv: "15–25", spend: "€600–900", cpc: "€40–60", confidence: "medium", status: "test",
+        insight: ["Some Q1 promo product activity","New year corporate gifting cycle","Test with core keywords"] },
+      q2: { conv: "28–36", spend: "€1,100–1,400", cpc: "€37–50", confidence: "high", status: "launch",
+        insight: ["'Promo products ireland' keyword: 1→25 conv in ONE year","Most efficient Tier 1 at €37/conv","Expand to sub-categories: Pop Sockets, Sweets, Keyrings","Broad intent catches many product types"] },
+      q3: { conv: "15–25", spend: "€700–1,000", cpc: "€40–60", confidence: "medium", status: "test",
+        insight: ["Moderate Q3 activity","Event season drives promo product demand","Maintain presence with core keywords"] },
+      q4: { conv: "10–18", spend: "€500–700", cpc: "€45–65", confidence: "medium", status: "test",
+        insight: ["Year-end corporate gifting drives some Q4 activity","Christmas branded gifts angle","Test with gifting-focused ad copy"] },
+    },
+    trend: [{yr:"Q2 2023",val:30,max:53},{yr:"Q2 2024",val:12,max:53},{yr:"Q2 2025",val:31,max:53},{yr:"Q2 2026 pred.",val:32,max:53,pred:true}],
+    copy: [
+      {f:"H1",t:"{KeyWord:Custom Products}"},
+      {f:"H2",t:"Tara Slevin Group"},
+      {f:"H3",t:"Get A Free Quote"},
+      {f:"D1",t:"You can choose from a wide variety of promotional products with your brand's logo."},
+      {f:"D2",t:"Make your customers feel valued. Keep brand top of mind. Get a quote!"},
+    ],
+    copyNote: "💡 'Promotional gifts' keyword converts at €15.99/conv — 10 total Q2 conversions. Scale this broad term significantly.",
+    keywords: [
+      {term:"promotional products ireland",cpc:"€27.07",badge:"scale"},
+      {term:"promotional gifts",cpc:"€15.99",badge:"gem"},
+      {term:"promotional jute bags",cpc:"€1.56",badge:"gem"},
+      {term:"branded promotional products ireland",cpc:"€3.30",badge:"gem"},
+      {term:"where to get custom merchandise",cpc:"€0.89",badge:"gem"},
+    ],
+    strategy: ["'Promotional products ireland' had the biggest single keyword jump in the account: 1→25 conv","Expand to sub-category ad groups: Pop Sockets, Keyrings, Sweets all convert efficiently","'Promotional jute bags' converts at €1.56/conv — add as exact match immediately","This campaign acts as the catch-all — ensure broad match terms are well covered"]
+  },
+  headwear: {
+    name: "Headwear — Caps & Beanies",
+    tier: "Tier 2",
+    tierColor: "#0D9488",
+    quarters: {
+      q1: { conv: "3–8", spend: "€200–400", cpc: "€40–70", confidence: "low", status: "test",
+        insight: ["Limited Q1 headwear data","Some winter beanie demand in early year","Light budget test only"] },
+      q2: { conv: "28–35", spend: "€1,200–1,500", cpc: "€38–50", confidence: "high", status: "launch",
+        insight: ["600% growth Q2 2024→2025 (4→28 conv)","'Printed beanies' = €13.62/conv — cheapest keyword","New intents: baseball hats, bespoke beanies, customisable caps","Scale aggressively — still below peak potential"] },
+      q3: { conv: "10–18", spend: "€500–750", cpc: "€40–60", confidence: "medium", status: "test",
+        insight: ["Moderate Q3 opportunity","Summer caps/hats for events","Corporate and sports demand"] },
+      q4: { conv: "8–15", spend: "€400–600", cpc: "€40–60", confidence: "medium", status: "test",
+        insight: ["Winter beanies Q4 opportunity","Christmas branded headwear","Some corporate gifting angle"] },
+    },
+    trend: [{yr:"Q2 2023",val:0,max:35},{yr:"Q2 2024",val:4,max:35},{yr:"Q2 2025",val:28,max:35},{yr:"Q2 2026 pred.",val:32,max:35,pred:true}],
+    copy: [
+      {f:"H1",t:"{KeyWord:Custom Beanies & Caps}"},
+      {f:"H2",t:"Tara Slevin Group"},
+      {f:"H3",t:"Get A Free Quote"},
+      {f:"D1",t:"It's fast and easy to get the best promotional clothing in Ireland."},
+      {f:"D2",t:"Thanks to our excellent customer service team, ordering is easy. Let us help you!"},
+    ],
+    copyNote: "⭐ Increase bid on 'printed beanies' phrase match immediately — it's the cheapest converting keyword in the entire account at €13.62/conv.",
+    keywords: [
+      {term:"printed beanies (phrase)",cpc:"€13.62",badge:"gem"},
+      {term:"branded caps",cpc:"€38.16",badge:"scale"},
+      {term:"printed beanies (broad)",cpc:"€24.54",badge:"scale"},
+      {term:"baseball hats custom",cpc:"€4.86",badge:"gem"},
+      {term:"bespoke beanie hats",cpc:"€4.38",badge:"gem"},
+      {term:"customisable cap",cpc:"€5.18",badge:"gem"},
+    ],
+    strategy: ["600% growth in one year — this is the fastest rising product in Q2","'Printed beanies' phrase match converts at €13.62 — significantly cheaper than 'branded caps' at €38","Add all new 2025 intent keywords as exact or phrase match immediately","Budget recommendation: increase by 30–40% vs Q2 2025"]
+  },
+  travelmugs: {
+    name: "Travel Mugs & Tumblers",
+    tier: "Tier 2",
+    tierColor: "#0D9488",
+    quarters: {
+      q1: { conv: "3–7", spend: "€150–300", cpc: "€35–55", confidence: "low", status: "test",
+        insight: ["Small Q1 footprint","Some new year eco-gifting activity","Light test budget"] },
+      q2: { conv: "14–18", spend: "€450–600", cpc: "€30–40", confidence: "high", status: "launch",
+        insight: ["333% growth Q2 2024→2025 (3→13 conv)","Most efficient Tier 2 product: €34/conv","'Branded travel mugs ireland' = 13 conv at €24.70/conv","Eco/sustainability angle resonates strongly in Q2"] },
+      q3: { conv: "5–10", spend: "€200–400", cpc: "€40–60", confidence: "medium", status: "test",
+        insight: ["Moderate Q3 opportunity","Summer iced drinks angle possible","Corporate hospitality season"] },
+      q4: { conv: "8–15", spend: "€300–500", cpc: "€35–50", confidence: "medium", status: "test",
+        insight: ["Christmas corporate gifting angle strong","Travel mugs are popular branded gift","Q4 may outperform Q3 for this product"] },
+    },
+    trend: [{yr:"Q2 2023",val:0,max:18},{yr:"Q2 2024",val:3,max:18},{yr:"Q2 2025",val:13,max:18},{yr:"Q2 2026 pred.",val:16,max:18,pred:true}],
+    copy: [
+      {f:"H1",t:"{KeyWord:Custom Travel Mugs}"},
+      {f:"H2",t:"Tara Slevin Group"},
+      {f:"H3",t:"Get A Free Quote"},
+      {f:"D1",t:"You can choose from a wide variety of promotional products with your brand's logo."},
+      {f:"D2",t:"Make your customers feel valued. Keep brand top of mind. Get a quote!"},
+    ],
+    copyNote: "💡 Test eco-angle: 'Branded keep cups — the sustainable corporate gift'. Eco/sustainability is a growing search intent in this category.",
+    keywords: [
+      {term:"branded travel mugs ireland",cpc:"€24.70",badge:"scale"},
+      {term:"personalised coffee travel mugs ireland",cpc:"€2.65",badge:"gem"},
+      {term:"branded keep cups ireland",cpc:"€22.92",badge:"scale"},
+      {term:"personalised keep cup ireland",cpc:"€4.04",badge:"gem"},
+    ],
+    strategy: ["Best ROI opportunity in Tier 2 — €34/conv is more efficient than most Tier 1 products","'Personalised coffee travel mugs ireland' converts at €2.65/conv — extremely underinvested","Eco/sustainability angle is growing — test 'branded keep cups' and 'reusable branded drinkware'","Strong Q4 potential too for Christmas gifting — plan a Q4 brief separately"]
+  },
+  bottles: {
+    name: "Water Bottles — Branded",
+    tier: "Tier 2",
+    tierColor: "#0D9488",
+    quarters: {
+      q1: { conv: "0–3", spend: "€0–100", cpc: "—", confidence: "low", status: "pause",
+        insight: ["No meaningful Q1 data","Pause and save budget for Q2","Water bottles are a warm-weather product"] },
+      q2: { conv: "14–20", spend: "€600–800", cpc: "€40–55", confidence: "high", status: "launch",
+        insight: ["Steady growth: 0→9→14 conversions","Q2 perfect timing — outdoor events, sports days","'Branded water bottles' phrase match = €15.58/conv","Shift from broad to phrase match for better efficiency"] },
+      q3: { conv: "5–10", spend: "€250–450", cpc: "€45–65", confidence: "medium", status: "test",
+        insight: ["Moderate summer continuation","Some outdoor event season overlap","Light budget through summer"] },
+      q4: { conv: "0–3", spend: "€0–100", cpc: "—", confidence: "low", status: "pause",
+        insight: ["Very limited Q4 data","Pause — water bottles not a winter product","Reallocate budget to Q2"] },
+    },
+    trend: [{yr:"Q2 2023",val:0,max:20},{yr:"Q2 2024",val:9,max:20},{yr:"Q2 2025",val:14,max:20},{yr:"Q2 2026 pred.",val:17,max:20,pred:true}],
+    copy: [
+      {f:"H1",t:"{KeyWord:Custom Bottles}"},
+      {f:"H2",t:"Tara Slevin Group"},
+      {f:"H3",t:"Get A Free Quote"},
+      {f:"D1",t:"You can choose from a wide variety of promotional products with your brand's logo."},
+      {f:"D2",t:"Make your customers feel valued. Keep brand top of mind. Get a quote!"},
+    ],
+    copyNote: "⚡ Shift budget from broad to phrase match 'branded water bottles' — phrase match converts at €15.58 vs broad at €42.15. Same keyword, 3× more efficient.",
+    keywords: [
+      {term:"branded water bottles (phrase)",cpc:"€15.58",badge:"gem"},
+      {term:"branded water bottles (broad)",cpc:"€42.15",badge:"scale"},
+      {term:"branded water bottles ireland",cpc:"€1.87",badge:"gem"},
+      {term:"eco branded bottles",cpc:"New",badge:"new"},
+    ],
+    strategy: ["Simple efficiency fix: move spend from broad to phrase match — instant improvement in cost/conv","Q2 is the natural season — outdoor events, sports days, corporate wellness programmes all peak Apr–Jun","Eco angle: 'branded reusable water bottles' as a new Q2 2026 test","Water Bottles: do not activate in Q1 or Q4 — zero historical data"]
+  },
+  bags: {
+    name: "Bags — Tote & Custom",
+    tier: "Tier 2",
+    tierColor: "#0D9488",
+    quarters: {
+      q1: { conv: "2–5", spend: "€100–250", cpc: "€40–70", confidence: "low", status: "test",
+        insight: ["Very limited Q1 data","Some early corporate bag orders","Light test only"] },
+      q2: { conv: "7–12", spend: "€500–700", cpc: "€50–75", confidence: "medium", status: "launch",
+        insight: ["Consistent: 0→11→7 conversions","'Branded tote bags ireland' = 14 total conv","'Promotional jute bags' = €1.56/conv — extreme efficiency","Conference and events season drives Q2 demand"] },
+      q3: { conv: "5–10", spend: "€300–500", cpc: "€50–75", confidence: "medium", status: "test",
+        insight: ["Moderate Q3 bag demand","Back to school laptop bags possible","Event season continuation"] },
+      q4: { conv: "3–7", spend: "€150–300", cpc: "€50–75", confidence: "low", status: "test",
+        insight: ["Some Q4 corporate gifting bags","Christmas branded tote bags","Small budget test"] },
+    },
+    trend: [{yr:"Q2 2023",val:0,max:12},{yr:"Q2 2024",val:11,max:12},{yr:"Q2 2025",val:7,max:12},{yr:"Q2 2026 pred.",val:10,max:12,pred:true}],
+    copy: [
+      {f:"H1",t:"{KeyWord:Custom Bags}"},
+      {f:"H2",t:"Tara Slevin Group"},
+      {f:"H3",t:"Get A Free Quote"},
+      {f:"D1",t:"You can choose from a wide variety of promotional products with your brand's logo."},
+      {f:"D2",t:"Make your customers feel valued. Keep brand top of mind. Get a quote!"},
+    ],
+    copyNote: "💡 Test eco angle: 'Branded jute bags for events — Ireland'. Eco totes are a strong Q2 corporate gifting product for conferences and events.",
+    keywords: [
+      {term:"branded tote bags ireland",cpc:"€25.34",badge:"scale"},
+      {term:"promotional jute bags",cpc:"€1.56",badge:"gem"},
+      {term:"tote bags for businesses",cpc:"€4.39",badge:"gem"},
+      {term:"company branded laptop bags",cpc:"€1.88",badge:"gem"},
+      {term:"tote bags ireland",cpc:"€15.34",badge:"scale"},
+    ],
+    strategy: ["Add 'promotional jute bags' as exact match immediately — converts at €1.56/conv","'Tote bags for businesses' is a new Q2 2025 intent — scale this up in Q2 2026","Eco/sustainability angle is strong for totes — position as eco-conscious branded gift","Budget: modest — Bags is Tier 2 but supplementary to main clothing/branded products spend"]
+  },
+  popsockets: {
+    name: "Pop Sockets & Tech Accessories",
+    tier: "Tier 3 — Test",
+    tierColor: "#D97706",
+    quarters: {
+      q1: { conv: "0–2", spend: "€0–75", cpc: "—", confidence: "low", status: "pause",
+        insight: ["No Q1 data — new category","Hold until Q2 test results are in","Do not activate in Q1"] },
+      q2: { conv: "5–10", spend: "€150–300", cpc: "€15–30", confidence: "medium", status: "launch",
+        insight: ["Brand new Q2 2025 entrant — 5 conv immediately","€15.10/conv — second cheapest in entire account","'Printed pop sockets' converts with minimal spend","Huge untapped potential — low competition, high intent"] },
+      q3: { conv: "2–5", spend: "€75–150", cpc: "€25–40", confidence: "low", status: "test",
+        insight: ["Unknown Q3 performance — very new","Small test budget to build data","Maintain presence based on Q2 learnings"] },
+      q4: { conv: "2–5", spend: "€75–150", cpc: "€25–40", confidence: "low", status: "test",
+        insight: ["Christmas tech accessories angle possible","Corporate gift — pop sockets are popular","Small budget test only"] },
+    },
+    trend: [{yr:"Q2 2023",val:0,max:10},{yr:"Q2 2024",val:0,max:10},{yr:"Q2 2025",val:5,max:10},{yr:"Q2 2026 pred.",val:8,max:10,pred:true}],
+    copy: [
+      {f:"H1",t:"{KeyWord:Custom Pop Sockets}"},
+      {f:"H2",t:"Tara Slevin Group"},
+      {f:"H3",t:"Get A Free Quote"},
+      {f:"D1",t:"You can choose from a wide variety of promotional products with your brand's logo."},
+      {f:"D2",t:"Make your customers feel valued. Keep brand top of mind. Get a quote!"},
+    ],
+    copyNote: "⭐ LOW RISK / HIGH POTENTIAL: Only needs €150–300 budget. Cheapest leads in the account at €15/conv. Even small scale delivers strong ROI.",
+    keywords: [
+      {term:"printed pop sockets",cpc:"€15.10",badge:"gem"},
+      {term:"custom printed pop sockets",cpc:"New",badge:"new"},
+      {term:"bluetooth headphones bulk order",cpc:"€11.18",badge:"gem"},
+      {term:"branded phone accessories",cpc:"New",badge:"new"},
+    ],
+    strategy: ["Start with just €150–300 test budget — lowest risk, highest potential efficiency","If Q2 2026 delivers similar results to 2025, double budget in Q3","'Bluetooth headphones bulk order' appeared in Q2 2025 with conversions — add to Tech ad group","This category could become a Tier 2 product by end of 2026 if scaled properly"]
+  },
+  calendars: {
+    name: "Calendars & Diaries",
+    tier: "Q3/Q4 Only",
+    tierColor: "#DC2626",
+    quarters: {
+      q1: { conv: "0–2", spend: "€0–50", cpc: "—", confidence: "low", status: "pause",
+        insight: ["No meaningful Q1 data","Calendars are a Q3/Q4 product","Pause all Q1 budget"] },
+      q2: { conv: "0", spend: "€0", cpc: "—", confidence: "low", status: "pause",
+        insight: ["⚠️ ZERO Q2 conversions across all 3 years","Do NOT activate in Q2 — complete waste of budget","Reallocate all Q2 calendar budget to Golf, T-Shirts or Headwear"] },
+      q3: { conv: "6–27", spend: "€700–1,200", cpc: "€40–80", confidence: "high", status: "launch",
+        insight: ["Back to school and diary planning season","27 conversions in Q3 2025 — best quarter ever","Q3 is clearly the right season for this product","Plan Q3 brief separately — activate from August"] },
+      q4: { conv: "14–29", spend: "€1,100–1,500", cpc: "€38–55", confidence: "high", status: "launch",
+        insight: ["Year-end planning drives diary and calendar demand","29 conv in Q4 2025 — strong","Highest ROAS in account: 0.62x in Q4 2025","Best efficiency of any product in any quarter"] },
+    },
+    trend: [{yr:"Q2 2023",val:0,max:29},{yr:"Q2 2024",val:0,max:29},{yr:"Q2 2025",val:0,max:29},{yr:"Q2 2026 pred.",val:0,max:29,pred:true}],
+    copy: [
+      {f:"NOTE",t:"No Q2 ad copy recommended for Calendars & Diaries."},
+      {f:"Q3/Q4",t:"Branded 2026 Desk Calendars"},
+      {f:"Q3/Q4",t:"Branded 2026 Wall Calendars"},
+      {f:"Q3/Q4",t:"Diaries With Your Logo — Ireland"},
+    ],
+    copyNote: "⚠️ Do not run any Calendars & Diaries ads in Q2. Redirect this budget to Tier 1 Q2 products. Plan a Q3 launch from August 2026.",
+    keywords: [
+      {term:"Q3/Q4 ONLY: branded desk calendars",cpc:"Q3 activate",badge:"new"},
+      {term:"Q3/Q4 ONLY: branded diaries ireland",cpc:"Q3 activate",badge:"new"},
+      {term:"Q3/Q4 ONLY: branded wall calendars",cpc:"Q3 activate",badge:"new"},
+    ],
+    strategy: ["STOP: Do not spend any Q2 budget on Calendars — 0 conversions across 3 years of Q2 data","This is a Q3/Q4 product — activate from August for back-to-school, activate October for year-end","Q4 2025 had the highest ROAS in the entire account (0.62×) — plan a strong Q4 calendar brief","Redirect Q2 calendar budget savings to Golf or T-Shirts for immediate ROI"]
+  }
+};
+
+const CALENDAR_DATA = [
+  { name: "Golf",            q1:"test", q2:"launch", q3:"test", q4:"test" },
+  { name: "T-Shirts",        q1:"test", q2:"launch", q3:"test", q4:"pause" },
+  { name: "Clothes",         q1:"test", q2:"launch", q3:"test", q4:"test" },
+  { name: "Promo Products",  q1:"test", q2:"launch", q3:"test", q4:"test" },
+  { name: "Headwear",        q1:"test", q2:"launch", q3:"test", q4:"test" },
+  { name: "Travel Mugs",     q1:"test", q2:"launch", q3:"test", q4:"test" },
+  { name: "Water Bottles",   q1:"pause",q2:"launch", q3:"test", q4:"pause" },
+  { name: "Bags",            q1:"test", q2:"launch", q3:"test", q4:"test" },
+  { name: "Pop Sockets",     q1:"pause",q2:"launch", q3:"test", q4:"test" },
+  { name: "Calendars",       q1:"pause",q2:"pause",  q3:"launch",q4:"launch" },
+];
+
+function update() {
+  const prod = document.getElementById('productSelect').value;
+  const qtr  = document.getElementById('quarterSelect').value;
+  const d    = DATA[prod];
+  const qd   = d.quarters[qtr];
+  const qLabel = {q1:"Q1",q2:"Q2",q3:"Q3",q4:"Q4"}[qtr];
+
+  // Confidence
+  const confColor = { high: "#059669", medium: "#D97706", low: "#DC2626" }[qd.confidence];
+  const confLabel = { high: "High confidence — strong historical data", medium: "Medium confidence — limited data", low: "Low confidence — minimal historical data" }[qd.confidence];
+
+  // Prediction cards
+  const statusBg = { launch: "#D1FAE5", test: "#FEF3C7", pause: "#FEE2E2" }[qd.status];
+  const statusColor = { launch: "#065F46", test: "#713F12", pause: "#7F1D1D" }[qd.status];
+  const statusLabel = { launch: "🟢 LAUNCH", test: "🟡 TEST", pause: "🔴 PAUSE" }[qd.status];
+
+  document.getElementById('predGrid').innerHTML = `
+    <div class="pred-card highlight">
+      <div class="label">Est. Conversions (${qLabel})</div>
+      <div class="value">${qd.conv}</div>
+      <div class="sub">Conservative → Target</div>
+    </div>
+    <div class="pred-card">
+      <div class="label">Est. Spend — Client (${qLabel})</div>
+      <div class="value" style="font-size:1.3rem">${qd.spend}</div>
+      <div class="sub">Figures prepared by your agency</div>
+    </div>
+    <div class="pred-card">
+      <div class="label">Est. €/Conv — Client</div>
+      <div class="value" style="font-size:1.3rem">${qd.cpc}</div>
+      <div class="sub">Account average: €60.18</div>
+    </div>
+    <div class="pred-card">
+      <div class="label">${qLabel} Recommendation</div>
+      <div class="value" style="font-size:1.2rem; padding: 4px 0; display:inline-block; background:${statusBg}; color:${statusColor}; border-radius:6px; padding: 4px 12px;">${statusLabel}</div>
+      <div class="confidence" style="margin-top:6px"><div class="conf-dot" style="background:${confColor}"></div><div class="conf-label">${confLabel}</div></div>
+    </div>
+  `;
+
+  // Insight box
+  document.getElementById('insightBox').innerHTML = `
+    <h4>⚡ Key Insights — ${d.name} in ${qLabel}</h4>
+    <ul class="insight-list">${qd.insight.map(i => `<li>${i}</li>`).join('')}</ul>
+  `;
+
+  // Trend bars
+  const maxConv = Math.max(...d.trend.map(t => t.val), 1);
+  document.getElementById('trendBody').innerHTML = d.trend.map(t => `
+    <div class="trend-row">
+      <div class="trend-label">${t.yr}</div>
+      <div class="trend-bar-wrap">
+        <div class="trend-bar" style="width:${t.val===0?2:(t.val/Math.max(...d.trend.map(x=>x.val),1))*100}%; background:${t.pred ? '#0D9488' : '#1E4D8C'}">
+          ${t.val > 3 ? t.val : ''}
+        </div>
+      </div>
+      <div class="trend-val">${t.val > 0 ? t.val : '—'}${t.pred ? ' est.' : ''}</div>
+    </div>
+  `).join('');
+
+  // Ad copy
+  document.getElementById('copyBody').innerHTML =
+    d.copy.map(c => `<div class="copy-row"><span class="copy-field">${c.f}</span><span class="copy-text">${c.t}</span></div>`).join('') +
+    `<hr class="copy-divider"><div class="copy-note">${d.copyNote}</div>`;
+
+  // Keywords
+  document.getElementById('kwBody').innerHTML = d.keywords.map(k => `
+    <div class="kw-row">
+      <span class="kw-badge ${k.badge}">${k.badge === 'gem' ? '⭐ GEM' : k.badge === 'scale' ? '📈 SCALE' : '🆕 NEW'}</span>
+      <span class="kw-term">${k.term}</span>
+      <span class="kw-cpc">${k.cpc}</span>
+    </div>
+  `).join('');
+
+  // Strategy
+  document.getElementById('stratBody').innerHTML = `
+    <div style="margin-bottom:0.75rem"><span style="background:${d.tierColor};color:white;font-size:0.72rem;font-weight:700;padding:3px 10px;border-radius:20px">${d.tier}</span></div>
+    <ul class="insight-list">${d.strategy.map(s => `<li>${s}</li>`).join('')}</ul>
+  `;
+
+  // Calendar
+  const selectedQ = qtr;
+  const selectedProd = prod;
+  const prodNames = { golf:"Golf",tshirts:"T-Shirts",clothes:"Clothes",promo:"Promo Products",headwear:"Headwear",travelmugs:"Travel Mugs",bottles:"Water Bottles",bags:"Bags",popsockets:"Pop Sockets",calendars:"Calendars" };
+
+  document.getElementById('calTable').innerHTML = `
+    <thead><tr>
+      <th style="text-align:left;padding-left:1rem">Product</th>
+      <th>Q1 Jan–Mar</th><th>Q2 Apr–Jun</th><th>Q3 Jul–Sep</th><th>Q4 Oct–Dec</th>
+    </tr></thead>
+    <tbody>${CALENDAR_DATA.map(row => {
+      const isActive = row.name.toLowerCase().replace(/ /g,'').replace('&','').replace('-','') === selectedProd ||
+        row.name === prodNames[selectedProd];
+      return `<tr style="${isActive ? 'background:#F0FDFA;font-weight:700' : ''}">
+        <td style="${isActive ? 'color:#0D4F6B' : ''}">${isActive ? '▶ ' : ''}${row.name}</td>
+        ${['q1','q2','q3','q4'].map(q => {
+          const isActiveQ = q === selectedQ && isActive;
+          return `<td style="text-align:center"><span class="pill ${isActiveQ ? 'active' : row[q]}">${row[q].toUpperCase()}</span></td>`;
+        }).join('')}
+      </tr>`;
+    }).join('')}</tbody>
+  `;
+}
+
+// Init
+update();
+</script>
+</body>
+</html>
